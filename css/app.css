@@ -122,11 +122,14 @@ ul, ol { list-style: none; }
 
 /* Responsive tweaks for desktop span */
 @media (min-width: 768px) {
-  .services-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-  .photographer-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
-  .home-hero { height: 320px; }
-  .bottom-sheet { border-radius: 24px 24px 0 0; max-width: 600px; margin: 0 auto; left: 50%; transform: translate(-50%, 100%); width: 100%; }
-  .bottom-sheet.open { transform: translate(-50%, 0); }
+  #app {
+    max-width: 414px; /* Typical large phone width */
+    height: 90vh; /* Don't stretch full screen height on desktop */
+    border-radius: var(--r-2xl); /* Rounded corners like a phone */
+    box-shadow: var(--shadow-lg), 0 0 0 1px var(--glass-border); /* Subtle border and shadow */
+    margin: auto; /* Center in body flex container */
+    overflow: hidden;
+  }
 }
 
 /* ── SCREEN SYSTEM ────────────────────────────────────────── */
