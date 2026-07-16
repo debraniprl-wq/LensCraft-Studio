@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>LensCraft Studio</title>
+  
+  <meta name="theme-color" content="#0D0D0D">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div id="app">
+  
+  <!-- SCREEN SYSTEM -->
+  <div id="screen-stack">
+    
+    <!-- 1. SPLASH -->
+    <div id="screen-splash" class="screen">
+      <div class="splash-bg"></div>
+      <div class="splash-content">
+        <div class="splash-logo-ring">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--gold-300)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+        </div>
+        <div class="splash-brand">
+          <h1>LensCraft</h1>
+          <p>Studio</p>
+        </div>
+        <div class="splash-tagline">Capturing Timeless Moments</div>
+        <div class="splash-loader">
+          <div class="splash-dots">
+            <div class="splash-dot"></div>
+            <div class="splash-dot"></div>
+            <div class="splash-dot"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. ONBOARDING -->
+    <div id="screen-onboarding" class="screen">
+      <div id="onboard-slides" class="onboard-slides"></div>
+      <div class="onboard-content">
+        <div id="onboard-dots" class="onboard-dots"></div>
+        <div class="onboard-text">
+          <div class="eyebrow">LensCraft Studio</div>
+          <h2 id="onboard-title">Title</h2>
+          <p id="onboard-desc">Description</p>
+        </div>
+        <div class="onboard-actions">
+          <button class="btn btn-ghost onboard-skip" data-go="login">Skip</button>
+          <button class="btn btn-primary btn-md rounded-full" id="onboard-next">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. LOGIN -->
+    <div id="screen-login" class="screen">
+      <div class="login-hero">
+        <img src="assets/svc_portrait.png" class="login-hero-img">
+      </div>
+      <div class="login-content screen-content">
+        <div class="login-tabs">
+          <button class="login-tab active" id="login-tab-login">Login</button>
+          <button class="login-tab" id="login-tab-register">Register</button>
+        </div>
+        <h2 class="font-serif fs-28 fw-600 mb-4" id="login-title">Welcome Back</h2>
+        <div id="login-form-container"></div>
+      </div>
+    </div>
+
+    <!-- 4. HOME -->
+    <div id="screen-home" class="screen">
+      <div class="screen-content has-nav">
+        <div class="home-header">
+          <div class="home-greeting">
+            <span class="greeting-sub">Good Evening,</span>
+            <span class="greeting-name shimmer-text" id="home-user-name">Guest</span>
+          </div>
+          <div class="home-header-right">
+            <button class="notif-btn" data-go="notifications">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+              <div class="dot" id="home-notif-badge" style="display:none"></div>
+            </button>
+            <div class="avatar-gradient" style="width:42px; height:42px;" data-go="profile">D</div>
+          </div>
+        </div>
+        
+        <div class="home-hero ripple" data-go="services">
+          <img src="assets/hero_home.png" class="home-hero-img">
+          <div class="home-hero-overlay"></div>
+          <div class="home-hero-badge"><span class="badge badge-gold">Studio Collection</span></div>
+          <div class="home-hero-content">
+            <div class="eyebrow">Professional Photography</div>
+            <h2>Elevate Your<br>Visual Story</h2>
+          </div>
+        </div>
+        
+        <div class="home-search">
+          <svg class="home-search-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" class="home-search-input" placeholder="Search for portraits, weddings..." readonly data-go="services">
+        </div>
+        
+        <div class="section-header">
+          <h3 class="section-title">Categories</h3>
+          <span class="section-link ripple" data-go="services">View All</span>
+        </div>
+        <div class="category-scroll" id="home-categories"></div>
+        
+        <div class="section-header mt-2">
+          <h3 class="section-title">Featured Packages</h3>
+        </div>
+        <div class="package-scroll" id="home-featured-pkg"></div>
+        
+        <div class="section-header mt-2">
+          <h3 class="section-title">Your Studio</h3>
+        </div>
+        <div id="home-upcoming-booking"></div>
+      </div>
+    </div>
+
+    <!-- 5. SERVICES -->
+    <div id="screen-services" class="screen">
+      <div class="screen-header glass">
+        <button class="back-btn" data-go="back">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        </button>
+        <h2 class="header-title">Our Services</h2>
+      </div>
+      <div class="screen-content">
+        <div class="category-scroll mt-3" id="services-filters"></div>
+        <div class="services-grid" id="services-grid"></div>
+      </div>
+    </div>
+
+    <!-- 6. PACKAGE DETAIL -->
+    <div id="screen-package-detail" class="screen">
+      <div class="screen-content" style="padding-bottom: 90px;">
+        <div class="pkg-hero">
+          <div id="pkg-hero-content" style="width:100%; height:100%;"></div>
+          <div class="pkg-hero-overlay"></div>
+          <div class="pkg-hero-header">
+            <button class="back-btn" data-go="back" style="background: rgba(13,13,13,0.5); backdrop-filter: blur(12px); border-color: rgba(255,255,255,0.2);">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            </button>
+            <button class="back-btn" style="background: rgba(13,13,13,0.5); backdrop-filter: blur(12px); border-color: rgba(255,255,255,0.2);">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            </button>
+          </div>
+        </div>
+        
+        <div class="pkg-content anim-slide-up" style="margin-top: -20px; position:relative; z-index:2; background:var(--bg-primary); border-radius:var(--r-xl) var(--r-xl) 0 0; padding-top:var(--sp-6);">
+          <div class="pkg-title-row">
+            <div class="pkg-title">
+              <div class="category" id="pkg-cat">Category</div>
+              <h1 id="pkg-title">Package Name</h1>
+            </div>
+          </div>
+          
+          <div class="pkg-rating-row">
+            <span class="flex items-center gap-1 fw-600" id="pkg-rating"></span>
+            <span class="text-muted">•</span>
+            <span class="flex items-center gap-1 text-secondary"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> <span id="pkg-duration">2 Hours</span></span>
+          </div>
+          
+          <h3 class="font-serif fs-20 fw-600 mb-3 text-gold">Select Package Tier</h3>
+          <div class="pricing-tiers anim-stagger" id="pkg-tiers"></div>
+          
+          <h3 class="font-serif fs-20 fw-600 mt-5 mb-3 text-gold">What's Included</h3>
+          <div class="inclusions-list anim-stagger" id="pkg-inclusions" style="animation-delay: 0.3s;"></div>
+        </div>
+      </div>
+      
+      <div class="bottom-sheet open" style="transform:none; padding: var(--sp-4) var(--sp-5); border-radius: var(--r-xl) var(--r-xl) 0 0; border-top: 1px solid var(--glass-border); display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div class="text-muted fs-12 fw-600" style="text-transform:uppercase; letter-spacing:1px; margin-bottom:2px;">Total Package</div>
+          <div class="font-serif fw-700 fs-24 text-primary" id="pkg-bottom-price">₹0</div>
+        </div>
+        <button class="btn btn-primary btn-lg" id="pkg-btn-continue" style="min-width: 160px;">
+          Select Photographer
+        </button>
+      </div>
+    </div>
+
+    <!-- 7. PHOTOGRAPHER -->
+    <div id="screen-photographer" class="screen">
+      <div class="screen-header glass">
+        <button class="back-btn" data-go="back"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button>
+        <h2 class="header-title">Select Photographer</h2>
+      </div>
+      
+      <div class="step-indicator">
+        <div class="step-node active">1</div>
+        <div class="step-line"></div>
+        <div class="step-node">2</div>
+        <div class="step-line"></div>
+        <div class="step-node">3</div>
+      </div>
+      
+      <div class="screen-content" style="padding-bottom: 90px;">
+        <p class="px-5 text-secondary fs-14 mb-2">Choose an available expert for your session.</p>
+        <div class="photographer-list" id="photographer-list"></div>
+      </div>
+      
+      <div class="bottom-sheet open" style="transform:none; padding: var(--sp-4) var(--sp-5); border-radius: var(--r-xl) var(--r-xl) 0 0; border-top: 1px solid var(--glass-border);">
+        <button class="btn btn-primary btn-lg w-full" id="ph-btn-continue" disabled>
+          Continue to Date & Time
+        </button>
+      </div>
+    </div>
+
+    <!-- 8. DATE & TIME -->
+    <div id="screen-datetime-picker" class="screen">
+      <div class="screen-header glass">
+        <button class="back-btn" data-go="back"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button>
+        <h2 class="header-title">Date & Time</h2>
+      </div>
+      
+      <div class="step-indicator">
+        <div class="step-node done"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+        <div class="step-line done"></div>
+        <div class="step-node active">2</div>
+        <div class="step-line"></div>
+        <div class="step-node">3</div>
+      </div>
+      
+      <div class="screen-content" style="padding-bottom: 90px;">
+        <div class="calendar-wrapper">
+          <div class="calendar-header">
+            <h3 class="cal-month" id="cal-month-year">July 2025</h3>
+            <div class="flex gap-2">
+              <button class="cal-nav" id="cal-prev"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+              <button class="cal-nav" id="cal-next"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+            </div>
+          </div>
+          <div class="cal-grid-header">
+            <div class="cal-day-label">SU</div><div class="cal-day-label">MO</div><div class="cal-day-label">TU</div>
+            <div class="cal-day-label">WE</div><div class="cal-day-label">TH</div><div class="cal-day-label">FR</div><div class="cal-day-label">SA</div>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+        
+        <div class="divider mx-5" style="margin: var(--sp-2) var(--sp-5) var(--sp-4);"></div>
+        
+        <div id="slots-header" class="slots-header"></div>
+        <div class="slots-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--bg-elevated); border:1px solid rgba(255,255,255,0.1)"></div><span>Available</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--gold-300)"></div><span style="color:var(--text-primary)">Selected</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(255,255,255,0.05)"></div><span>Booked</span></div>
+        </div>
+        <div class="slots-grid" id="slots-grid"></div>
+      </div>
+      
+      <div class="bottom-sheet open" style="transform:none; padding: var(--sp-4) var(--sp-5); border-radius: var(--r-xl) var(--r-xl) 0 0; border-top: 1px solid var(--glass-border);">
+        <button class="btn btn-primary btn-lg w-full" id="dt-btn-continue" disabled>
+          Continue to Add-ons
+        </button>
+      </div>
+    </div>
+
+    <!-- 9. ADD-ONS -->
+    <div id="screen-addons" class="screen">
+      <div class="screen-header glass">
+        <button class="back-btn" data-go="back"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button>
+        <h2 class="header-title">Enhance Session</h2>
+        <button class="btn btn-ghost btn-sm" data-go="booking-summary" style="padding:0 var(--sp-3)">Skip</button>
+      </div>
+      
+      <div class="step-indicator">
+        <div class="step-node done"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+        <div class="step-line done"></div>
+        <div class="step-node done"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+        <div class="step-line done"></div>
+        <div class="step-node active">3</div>
+      </div>
+      
+      <div class="screen-content" style="padding-bottom: 90px;">
+        <div class="addon-list" id="addons-list"></div>
+      </div>
+      
+      <div class="bottom-sheet open" style="transform:none; padding: var(--sp-4) var(--sp-5); border-radius: var(--r-xl) var(--r-xl) 0 0; border-top: 1px solid var(--glass-border); display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div class="text-muted fs-12 fw-600" style="text-transform:uppercase; letter-spacing:1px; margin-bottom:2px;">Running Total</div>
+          <div class="font-serif fw-700 fs-24 text-gold" id="addons-total">₹0</div>
+        </div>
+        <button class="btn btn-primary btn-lg" id="addons-btn-continue" style="min-width: 160px;">
+          Review Booking
+        </button>
+      </div>
+    </div>
+
+    <!-- 10. BOOKING SUMMARY -->
+    <div id="screen-booking-summary" class="screen">
+      <div class="screen-header glass">
+        <button class="back-btn" data-go="back"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button>
+        <h2 class="header-title">Booking Summary</h2>
+      </div>
+      
+      <div class="screen-content" style="padding-bottom: 100px;">
+        
+        <div class="summary-section mt-4 anim-slide-up">
+          <div class="summary-section-title">Session Details</div>
+          <div class="summary-row">
+            <span class="label">Package</span>
+            <span class="value" id="bs-pkg-name">Name</span>
+          </div>
+          <div class="summary-row">
+            <span class="label">Duration</span>
+            <span class="value" id="bs-pkg-duration">2 Hrs</span>
+          </div>
+          <div class="summary-row">
+            <span class="label">Photographer</span>
+            <span class="value" id="bs-ph-name">Name</span>
+          </div>
+          <div class="summary-row">
+            <span class="label">Date & Time</span>
+            <span class="value" id="bs-date-time">Date</span>
+          </div>
+          <div class="summary-row">
+            <span class="label">Location</span>
+            <span class="value">LensCraft Studio</span>
+          </div>
+        </div>
+        
+        <div class="summary-section anim-slide-up" style="animation-delay: 0.1s">
+          <div class="summary-section-title">Add-ons</div>
+          <div id="bs-addons-list"></div>
+        </div>
+        
+        <div class="promo-row anim-slide-up" style="animation-delay: 0.2s">
+          <input type="text" class="input-field" placeholder="PROMO CODE" id="promo-input">
+          <button class="btn btn-secondary promo-apply" id="promo-btn">Apply</button>
+        </div>
+        
+        <div class="summary-section anim-slide-up" style="animation-delay: 0.3s">
+          <div class="summary-section-title">Payment Details</div>
+          <div class="summary-row">
+            <span class="label">Subtotal</span>
+            <span class="value" id="bs-subtotal-val">₹0</span>
+          </div>
+          <div class="summary-row discount hidden" id="bs-discount-row">
+            <span class="label" id="bs-discount-label">Discount</span>
+            <span class="value" id="bs-discount-val">-₹0</span>
+          </div>
+          <div class="summary-row tax">
+            <span class="label">Taxes (GST 18%)</span>
+            <span class="value" id="bs-tax-val">₹0</span>
+          </div>
+          <div class="summary-row total">
+            <span class="label text-gold">Total Amount</span>
+            <span class="value text-gold" id="bs-final-val">₹0</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bottom-sheet open" style="transform:none; padding: var(--sp-4) var(--sp-5); border-radius: var(--r-xl) var(--r-xl) 0 0; border-top: 1px solid var(--glass-border);">
+        <button class="btn btn-primary btn-lg w-full" id="bs-btn-continue">
+          Proceed to Payment <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 11. PAYMENT -->
+    <div id="screen-payment" class="screen">
+      <div class="screen-header glass">
+        <button class="back-btn" data-go="back"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button>
+        <h2 class="header-title">Payment</h2>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      </div>
+      
+      <div class="screen-content" style="padding-bottom: 90px;" id="pay-form-content">
+        <div class="payment-summary-mini mt-4 anim-scale-in">
+          <div class="pay-now-row">
+            <span class="pay-now-label">Amount to Pay</span>
+            <span class="pay-now-amount" id="pay-amount">₹0</span>
+          </div>
+        </div>
+        
+        <div class="payment-tabs mt-4">
+          <button class="payment-tab active" data-target="upi">UPI</button>
+          <button class="payment-tab" data-target="card">Card</button>
+          <button class="payment-tab" data-target="net">Net Banking</button>
+        </div>
+        
+        <!-- UPI Pane -->
+        <div class="payment-pane active anim-fade-in" id="pane-upi">
+          <div class="upi-apps">
+            <div class="upi-app selected"><div class="upi-logo" style="background:#5F259F; color:white">P</div><span>PhonePe</span></div>
+            <div class="upi-app"><div class="upi-logo" style="background:#00AEEF; color:white">P</div><span>Paytm</span></div>
+            <div class="upi-app"><div class="upi-logo" style="background:#FFFFFF; color:#4285F4; border:1px solid #eee">G</div><span>GPay</span></div>
+            <div class="upi-app"><div class="upi-logo" style="background:#0F7B3E; color:white">B</div><span>BHIM</span></div>
+            <div class="upi-app"><div class="upi-logo" style="background:#000; color:white">A</div><span>Amazon</span></div>
+            <div class="upi-app"><div class="upi-logo" style="background:#25D366; color:white">W</div><span>WhatsApp</span></div>
+          </div>
+          
+          <div class="divider"><span>OR</span></div>
+          
+          <div class="input-group mt-4">
+            <label class="input-label">Enter UPI ID</label>
+            <input type="text" class="input-field" placeholder="username@upi">
+          </div>
+        </div>
+        
+        <!-- Card Pane -->
+        <div class="payment-pane anim-fade-in" id="pane-card">
+          <div class="card-form">
+            <div class="input-group">
+              <label class="input-label">Card Number</label>
+              <div class="input-with-icon">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                <input type="text" class="input-field card-number-input" placeholder="0000 0000 0000 0000" maxlength="19">
+              </div>
+            </div>
+            <div class="card-row">
+              <div class="input-group">
+                <label class="input-label">Expiry</label>
+                <input type="text" class="input-field text-center" placeholder="MM/YY">
+              </div>
+              <div class="input-group">
+                <label class="input-label">CVV</label>
+                <input type="password" class="input-field text-center" placeholder="•••" maxlength="3">
+              </div>
+            </div>
+            <div class="input-group">
+              <label class="input-label">Name on Card</label>
+              <input type="text" class="input-field" placeholder="John Doe">
+            </div>
+          </div>
+        </div>
+        
+        <!-- Net Banking Pane -->
+        <div class="payment-pane anim-fade-in" id="pane-net">
+          <div class="input-group">
+            <label class="input-label">Select Bank</label>
+            <select class="input-field">
+              <option>HDFC Bank</option>
+              <option>SBI</option>
+              <option>ICICI Bank</option>
+              <option>Axis Bank</option>
+              <option>Kotak Mahindra</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Processing State -->
+      <div id="pay-processing" class="payment-processing hidden">
+        <div class="spinner spinner-lg"></div>
+        <div class="anim-fade-in" style="animation-delay: 0.2s">
+          <h3 class="font-serif fs-24 text-gold mb-2 text-center">Processing Payment</h3>
+          <p>Please do not close this screen or press back.</p>
+        </div>
+      </div>
+      
+      <div class="bottom-sheet open" style="transform:none; padding: var(--sp-4) var(--sp-5); border-radius: var(--r-xl) var(--r-xl) 0 0; border-top: 1px solid var(--glass-border);" id="pay-bottom-sheet">
+        <button class="btn btn-primary btn-lg w-full" id="pay-btn-confirm">
+          Pay Securely <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 12. CONFIRMATION -->
+    <div id="screen-confirmation" class="screen">
+      <div class="screen-content" style="background: radial-gradient(circle at 50% -20%, rgba(201,168,76,0.15) 0%, var(--bg-primary) 60%);">
+        <div id="confetti-container" style="position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0"></div>
+        
+        <div class="confirmation-hero anim-scale-in" style="position:relative; z-index:1">
+          <div class="success-ring">
+            <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <h1>Booking Confirmed!</h1>
+          <p>Your session has been successfully booked.<br>A confirmation email has been sent to you.</p>
+        </div>
+        
+        <div class="booking-id-card anim-slide-up" style="animation-delay: 0.3s; position:relative; z-index:1">
+          <div class="booking-id-label">Booking ID</div>
+          <div class="booking-id-value" id="conf-booking-id">LC-0000-0000</div>
+          <div class="booking-id-copy" id="conf-copy-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg> Copy ID
+          </div>
+        </div>
+        
+        <div class="confirmation-actions anim-slide-up" style="animation-delay: 0.5s; position:relative; z-index:1; margin-top:var(--sp-8)">
+          <button class="btn btn-secondary btn-lg" onclick="utils.showToast('Added to Calendar', 'success')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold-300)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            Add to Calendar
+          </button>
+          <button class="btn btn-primary btn-lg" id="conf-btn-home">
+            Back to Home
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 13. BOOKING HISTORY -->
+    <div id="screen-history" class="screen">
+      <div class="screen-header glass">
+        <h2 class="header-title">My Bookings</h2>
+      </div>
+      <div class="history-tabs mt-2">
+        <button class="history-tab active" data-tab="upcoming">Upcoming</button>
+        <button class="history-tab" data-tab="completed">Completed</button>
+        <button class="history-tab" data-tab="cancelled">Cancelled</button>
+      </div>
+      <div class="screen-content has-nav">
+        <div id="history-list" class="booking-history-list"></div>
+      </div>
+    </div>
+
+    <!-- 14. CANCELLATION -->
+    <div id="screen-cancellation" class="screen">
+      <div class="screen-header glass">
+        <button class="back-btn" data-go="back"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button>
+        <h2 class="header-title">Cancel Booking</h2>
+      </div>
+      <div class="screen-content">
+        <div class="p-5">
+          <h3 class="font-serif fs-20 fw-600 mb-2">Reason for Cancellation</h3>
+          <p class="fs-13 text-secondary mb-4">Please let us know why you need to cancel this booking.</p>
+          
+          <div id="cancel-reason-list" class="cancel-reason-list"></div>
+          
+          <div class="refund-policy">
+            <h5>Refund Policy</h5>
+            <p>Cancellations made 48 hours before the scheduled time will receive a 100% refund. Cancellations made within 48 hours will incur a 20% retention fee.</p>
+          </div>
+          
+          <button class="btn btn-danger btn-lg w-full mt-4" id="cancel-btn-confirm" disabled>
+            Confirm Cancellation
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 15. NOTIFICATIONS -->
+    <div id="screen-notifications" class="screen">
+      <div class="screen-header glass">
+        <h2 class="header-title">Notifications</h2>
+        <button class="btn btn-ghost btn-sm" id="notif-mark-read">Mark all read</button>
+      </div>
+      <div class="screen-content has-nav">
+        <div class="notif-group mt-2">
+          <div class="notif-group-label">Recent</div>
+          <div id="notif-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 16. PROFILE -->
+    <div id="screen-profile" class="screen">
+      <div class="screen-content has-nav">
+        <div class="profile-hero">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar">D</div>
+            <div class="profile-avatar-edit ripple"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg></div>
+          </div>
+          <h2 class="profile-name" id="profile-name">Guest</h2>
+          <div class="profile-email" id="profile-email">guest@example.com</div>
+          <div class="badge badge-gold mb-5"><span id="profile-phone">+91 0000000000</span></div>
+          
+          <div class="profile-stats">
+            <div class="profile-stat">
+              <div class="val" id="profile-sessions-count">0</div>
+              <div class="lbl">SESSIONS</div>
+            </div>
+            <div class="profile-stat">
+              <div class="val">1</div>
+              <div class="lbl">REVIEWS</div>
+            </div>
+            <div class="profile-stat">
+              <div class="val">Silver</div>
+              <div class="lbl">TIER</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="settings-section">
+          <div class="settings-section-title">Account Settings</div>
+          <div class="settings-row">
+            <div class="settings-row-icon" style="background: rgba(255,255,255,0.05)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div>
+            <div class="settings-row-body">
+              <h5>Personal Information</h5>
+              <p>Name, Email, Phone</p>
+            </div>
+            <div class="chevron"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg></div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-icon" style="background: rgba(255,255,255,0.05)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
+            <div class="settings-row-body">
+              <h5>Payment Methods</h5>
+              <p>Saved Cards, UPI IDs</p>
+            </div>
+            <div class="chevron"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg></div>
+          </div>
+        </div>
+        
+        <div class="settings-section">
+          <div class="settings-section-title">Preferences</div>
+          <div class="settings-row">
+            <div class="settings-row-icon" style="background: rgba(255,255,255,0.05)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></div>
+            <div class="settings-row-body">
+              <h5>Push Notifications</h5>
+              <p>Reminders, Offers</p>
+            </div>
+            <div class="chevron">
+              <input type="checkbox" class="toggle" checked>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-icon" style="background: rgba(255,255,255,0.05)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></div>
+            <div class="settings-row-body">
+              <h5>Language</h5>
+              <p>English (UK)</p>
+            </div>
+            <div class="chevron"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg></div>
+          </div>
+        </div>
+        
+        <div class="px-5 mt-5">
+          <button class="btn btn-secondary btn-lg w-full" id="profile-btn-logout">
+            Log Out <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--error)" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div> <!-- /screen-stack -->
+
+  <!-- BOTTOM NAV -->
+  <div id="bottom-nav" class="hidden">
+    <div class="nav-tab active" data-nav="home">
+      <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></div>
+      <div class="nav-label">Home</div>
+    </div>
+    <div class="nav-tab" data-nav="history">
+      <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></div>
+      <div class="nav-label">Bookings</div>
+    </div>
+    <div class="nav-tab" data-nav="notifications">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+      </div>
+      <div class="nav-label">Alerts</div>
+    </div>
+    <div class="nav-tab" data-nav="profile">
+      <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div>
+      <div class="nav-label">Profile</div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container"></div>
+
+  <!-- OVERLAY -->
+  <div id="modal-overlay"></div>
+
+  <!-- PORTFOLIO MODAL -->
+  <div id="modal-portfolio" class="bottom-sheet">
+    <div class="bottom-sheet-handle"></div>
+    <div class="bottom-sheet-content">
+      <h3 class="font-serif fs-22 fw-600 mb-1" id="modal-ph-name">Portfolio</h3>
+      <p class="text-secondary fs-13 mb-4" id="modal-ph-bio"></p>
+      <div class="portfolio-grid" id="modal-ph-grid"></div>
+      <button class="btn btn-secondary btn-lg w-full mt-5" onclick="utils.closeModal('modal-portfolio')">Close</button>
+    </div>
+  </div>
+
+  <!-- PROFILE SHEET OVERLAY -->
+  <div id="profile-sheet-overlay" class="profile-sheet-overlay"></div>
+
+  <!-- PERSONAL INFO SHEET -->
+  <div id="sheet-personal-info" class="profile-sheet">
+    <div class="profile-sheet-handle"></div>
+    <h3>Personal Information</h3>
+    <div class="input-group">
+      <label class="input-label">Full Name</label>
+      <input type="text" class="input-field" id="edit-name" placeholder="Your Name">
+    </div>
+    <div class="input-group">
+      <label class="input-label">Email Address</label>
+      <input type="email" class="input-field" id="edit-email" placeholder="you@example.com">
+    </div>
+    <div class="input-group">
+      <label class="input-label">Phone Number</label>
+      <div class="phone-input-row">
+        <div class="country-code">+91</div>
+        <input type="tel" class="input-field" id="edit-phone" placeholder="98765 43210" style="flex:1;">
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-secondary btn-lg flex-1" id="pi-cancel-btn">Cancel</button>
+      <button class="btn btn-primary btn-lg flex-1" id="pi-save-btn">Save Changes</button>
+    </div>
+  </div>
+
+  <!-- PAYMENT METHODS SHEET -->
+  <div id="sheet-payment-methods" class="profile-sheet">
+    <div class="profile-sheet-handle"></div>
+    <h3>Payment Methods</h3>
+    <div class="settings-section-title" style="padding:0; margin-bottom:12px; font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted);">Saved Cards</div>
+    <div class="saved-card">
+      <div class="saved-card-icon" style="background:#1A3A5C;">💳</div>
+      <div class="saved-card-info">
+        <h5>HDFC Visa ···· 4242</h5>
+        <p>Expires 09/27</p>
+      </div>
+      <div class="saved-card-badge">Default</div>
+    </div>
+    <div class="saved-card">
+      <div class="saved-card-icon" style="background:#2A1A3A;">💳</div>
+      <div class="saved-card-info">
+        <h5>ICICI Mastercard ···· 8839</h5>
+        <p>Expires 03/26</p>
+      </div>
+    </div>
+    <div class="settings-section-title" style="padding:0; margin: 16px 0 12px; font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted);">UPI IDs</div>
+    <div class="saved-upi-row">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4l3 3"></path></svg>
+      <span>debasish@okicici</span>
+    </div>
+    <div class="saved-upi-row">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4l3 3"></path></svg>
+      <span>debasish@paytm</span>
+    </div>
+    <button class="btn btn-secondary btn-lg w-full" style="margin-top:20px;" id="pm-add-btn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      Add New Method
+    </button>
+    <button class="btn btn-ghost btn-lg w-full" style="margin-top:8px;" id="pm-close-btn">Close</button>
+  </div>
+
+  <!-- LANGUAGE SHEET -->
+  <div id="sheet-language" class="profile-sheet">
+    <div class="profile-sheet-handle"></div>
+    <h3>Select Language</h3>
+    <div id="lang-options-list"></div>
+    <button class="btn btn-ghost btn-lg w-full" style="margin-top:12px;" id="lang-close-btn">Close</button>
+  </div>
+
+  <!-- AVATAR SHEET -->
+  <div id="sheet-avatar" class="profile-sheet">
+    <div class="profile-sheet-handle"></div>
+    <h3>Change Avatar</h3>
+    <div id="avatar-preview" class="avatar-preview-ring">D</div>
+    <p style="text-align:center; font-size:13px; color:var(--text-muted); margin-bottom:16px;">Pick a background color</p>
+    <div class="avatar-color-grid" id="avatar-color-grid"></div>
+    <div class="sheet-actions">
+      <button class="btn btn-secondary btn-lg flex-1" id="av-cancel-btn">Cancel</button>
+      <button class="btn btn-primary btn-lg flex-1" id="av-save-btn">Apply</button>
+    </div>
+  </div>
+
+</div> <!-- /app -->
+
+<!-- Scripts -->
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/app_part2.js"></script>
+</body>
+</html>
