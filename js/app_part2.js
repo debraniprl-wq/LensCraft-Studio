@@ -668,7 +668,11 @@ screens['profile'] = {
     
     document.getElementById('profile-btn-logout').onclick = () => {
       state.user.loggedIn = false;
+      // After logout, user is already registered — take them to Login tab
       router.push('login', true);
+      setTimeout(() => {
+        if (screens['login']) screens['login'].switchTo('login');
+      }, 100);
     };
   },
   

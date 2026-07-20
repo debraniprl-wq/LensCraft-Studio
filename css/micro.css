@@ -1,0 +1,898 @@
+/* ============================================================
+   LENSCRAFT STUDIO — MICRO-INTERACTIONS & ENHANCED ANIMATIONS
+   Premium feel: spring physics, magnetic hover, draw animations,
+   scroll reveals, ripple pulses, and cinematic state changes.
+   ============================================================ */
+
+/* ── KEYFRAMES ───────────────────────────────────────────────── */
+
+/* Magnetic card tilt */
+@keyframes tiltReset {
+  to { transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateZ(0); }
+}
+
+/* Checkmark draw animation */
+@keyframes drawCheck {
+  0%   { stroke-dashoffset: 30; opacity: 0; }
+  20%  { opacity: 1; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* Gold border flow */
+@keyframes borderFlow {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Ripple spread */
+@keyframes rippleSpread {
+  0%   { transform: scale(0); opacity: 0.4; }
+  100% { transform: scale(4); opacity: 0; }
+}
+
+/* Slot fill — gold sweep */
+@keyframes slotGoldFill {
+  from { background-position: 200% center; }
+  to   { background-position: -200% center; }
+}
+
+/* Pulse ring for CTA */
+@keyframes ctaPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(201,168,76,0.55); }
+  70%  { box-shadow: 0 0 0 14px rgba(201,168,76,0); }
+  100% { box-shadow: 0 0 0 0 rgba(201,168,76,0); }
+}
+
+/* Stepper bounce */
+@keyframes stepperBounce {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.25); }
+  60%  { transform: scale(0.92); }
+  80%  { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* Scroll reveal — entrance */
+@keyframes scrollReveal {
+  from { opacity: 0; transform: translateY(22px); filter: blur(2px); }
+  to   { opacity: 1; transform: translateY(0);    filter: blur(0); }
+}
+
+/* Success ring SVG draw */
+@keyframes successRingDraw {
+  0%   { stroke-dashoffset: 200; opacity: 0; }
+  15%  { opacity: 1; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* Glow breathe for selected states */
+@keyframes glowBreathe {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(201,168,76,0.4), 0 4px 20px rgba(201,168,76,0.2); }
+  50%       { box-shadow: 0 0 0 2px rgba(201,168,76,0.65), 0 6px 28px rgba(201,168,76,0.35); }
+}
+
+/* Number pop for stepper val */
+@keyframes numPop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.35) translateY(-3px); color: var(--gold-200); }
+  80%  { transform: scale(0.95); }
+  100% { transform: scale(1); color: var(--text-primary); }
+}
+
+/* Notification badge pulse */
+@keyframes badgePulse {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.25); }
+}
+
+/* Page title word reveal */
+@keyframes wordReveal {
+  from { opacity: 0; transform: translateY(12px) skewY(2deg); }
+  to   { opacity: 1; transform: translateY(0) skewY(0deg); }
+}
+
+/* Card shimmer load */
+@keyframes cardShimmer {
+  0%   { background-position: -300% 0; }
+  100% { background-position: 300% 0; }
+}
+
+/* Hero parallax entrance */
+@keyframes heroReveal {
+  from { opacity: 0; transform: scale(1.06); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Floating label up */
+@keyframes labelFloat {
+  from { transform: translateY(0) scale(1); color: var(--text-muted); }
+  to   { transform: translateY(-22px) scale(0.82); color: var(--gold-300); }
+}
+
+/* Stagger fade for list items */
+@keyframes listItemIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Toast enhanced */
+@keyframes toastSlide {
+  from { opacity: 0; transform: translateX(60px) scale(0.92); filter: blur(3px); }
+  to   { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+}
+@keyframes toastFade {
+  from { opacity: 1; transform: translateX(0); }
+  to   { opacity: 0; transform: translateX(40px); }
+}
+
+/* ── SCROLL REVEAL UTILITY ───────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  filter: blur(2px);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.55s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+.reveal.delay-1 { transition-delay: 0.08s; }
+.reveal.delay-2 { transition-delay: 0.16s; }
+.reveal.delay-3 { transition-delay: 0.24s; }
+.reveal.delay-4 { transition-delay: 0.32s; }
+.reveal.delay-5 { transition-delay: 0.40s; }
+
+/* Cinematic Splash Fade Out */
+.splash-fade-out {
+  opacity: 0 !important;
+  transform: scale(1.05) !important;
+  filter: blur(8px) !important;
+  pointer-events: none !important;
+  transition: opacity 850ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 850ms cubic-bezier(0.22, 1, 0.36, 1),
+              filter 850ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* ── ENHANCED BUTTON INTERACTIONS ────────────────────────────── */
+
+/* Primary button — hover glow lift + shimmer sweep */
+.btn-primary {
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 180ms ease,
+              opacity 180ms ease !important;
+}
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 0 8px 32px rgba(201,168,76,0.45), 0 2px 8px rgba(201,168,76,0.3);
+}
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.97) !important;
+  box-shadow: 0 2px 12px rgba(201,168,76,0.25) !important;
+}
+
+/* Secondary button hover */
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(255,255,255,0.09);
+  border-color: rgba(201,168,76,0.3);
+  transform: translateY(-1px);
+  transition: all 200ms ease;
+}
+
+/* Ghost button hover */
+.btn-ghost:hover:not(:disabled) {
+  background: var(--gold-glow);
+  transform: translateY(-1px);
+  transition: all 200ms ease;
+}
+
+/* CTA pulse — applied when button is ready */
+.btn-primary.cta-ready {
+  animation: ctaPulse 2s ease-in-out infinite;
+}
+
+/* Back button enhanced hover */
+.back-btn:hover {
+  background: var(--glass-bg-strong);
+  border-color: rgba(201,168,76,0.3);
+  transform: translateX(-2px);
+  transition: all 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── ENHANCED BOTTOM NAV ─────────────────────────────────────── */
+.nav-tab {
+  transition: color 150ms ease !important;
+}
+.nav-tab .nav-icon {
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+.nav-tab:hover .nav-icon {
+  transform: translateY(-2px);
+}
+.nav-tab.active .nav-icon {
+  transform: translateY(-3px) scale(1.12) !important;
+}
+/* Active indicator line — animated slide-in */
+.nav-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%) scaleX(1);
+  width: 18px;
+  height: 2px;
+  background: var(--gold-300);
+  border-radius: var(--r-full);
+  box-shadow: 0 0 6px rgba(201,168,76,0.7);
+  animation: fadeIn 200ms ease both;
+}
+/* Remove the desktop ::before indicator in mobile (handled by desktop.css) */
+@media (max-width: 1023px) {
+  .nav-tab.active::before { display: none; }
+}
+
+/* ── CARD HOVER — MAGNETIC LIFT ──────────────────────────────── */
+.package-card-h,
+.services-editorial-card,
+.history-card,
+.addon-card,
+.photographer-card {
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms ease,
+    border-color 300ms ease !important;
+  will-change: transform, box-shadow;
+}
+
+.package-card-h:hover {
+  transform: translateY(-5px) scale(1.01);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.55), 0 0 0 1px rgba(201,168,76,0.12);
+  border-color: rgba(201,168,76,0.2) !important;
+}
+
+.history-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+  border-color: rgba(201,168,76,0.15) !important;
+}
+
+.addon-card:hover {
+  border-color: rgba(201,168,76,0.2) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+
+/* ── SELECTION STATES — GLOW ANIMATION ───────────────────────── */
+.pricing-tier.selected,
+.photographer-card.selected,
+.addon-card.selected,
+.cancel-reason.selected {
+  animation: glowBreathe 2.5s ease-in-out infinite;
+}
+
+/* ── ANIMATED CHECKMARK DRAW ─────────────────────────────────── */
+.tier-check svg polyline,
+.photographer-check svg polyline {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  transition: stroke-dashoffset 350ms cubic-bezier(0.22, 1, 0.36, 1) 50ms;
+}
+.pricing-tier.selected .tier-check svg polyline,
+.photographer-card.selected .photographer-check svg polyline {
+  stroke-dashoffset: 0;
+}
+
+/* ── CALENDAR DAY — RIPPLE SELECT ───────────────────────────── */
+.cal-day {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background 200ms ease,
+    color 200ms ease,
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 200ms ease !important;
+}
+.cal-day.available:hover:not(.selected) {
+  background: rgba(201,168,76,0.08);
+  border-color: rgba(201,168,76,0.25);
+  transform: scale(1.08);
+}
+.cal-day.selected {
+  animation: glowBreathe 2.5s ease-in-out infinite;
+}
+/* Ripple on click */
+.cal-day::after {
+  content: '';
+  position: absolute;
+  inset: 50%;
+  background: rgba(201,168,76,0.3);
+  border-radius: 50%;
+  transform: scale(0);
+  opacity: 0;
+  transition: none;
+}
+.cal-day.rippling::after {
+  animation: rippleSpread 0.4s ease-out forwards;
+}
+
+/* ── SLOT CHIPS — GOLD SHIMMER FILL ─────────────────────────── */
+.slot-chip {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background 220ms ease,
+    color 220ms ease,
+    border-color 220ms ease,
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+.slot-chip.available:hover:not(.selected) {
+  border-color: rgba(201,168,76,0.35);
+  background: rgba(201,168,76,0.07);
+  transform: scale(1.04);
+}
+.slot-chip.selected {
+  animation: glowBreathe 2.5s ease-in-out infinite;
+}
+.slot-chip.selected::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.15) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: slotGoldFill 1.8s ease-in-out infinite;
+}
+
+/* ── STEPPER MICRO-BOUNCE ────────────────────────────────────── */
+.stepper-btn {
+  transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              background 150ms ease !important;
+}
+.stepper-btn:active {
+  animation: stepperBounce 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+.stepper-val.popping {
+  animation: numPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── TOGGLE SWITCH — SPRING ──────────────────────────────────── */
+.toggle::after {
+  transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              background 200ms ease !important;
+}
+
+/* ── HOME HERO — PARALLAX ZOOM ───────────────────────────────── */
+.home-hero {
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 500ms ease !important;
+}
+.home-hero-img {
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transform: scale(1.03);
+}
+.home-hero:hover .home-hero-img {
+  transform: scale(1.07);
+}
+.home-hero:hover {
+  transform: scale(1.008);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.65), 0 0 0 1px rgba(201,168,76,0.18);
+}
+
+/* ── SERVICES EDITORIAL CARD — HOVER MEDIA ZOOM ─────────────── */
+.services-editorial-card {
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 350ms ease,
+              border-color 350ms ease !important;
+  cursor: pointer;
+}
+.services-editorial-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 0 1px rgba(201,168,76,0.15);
+  border-color: rgba(201,168,76,0.2) !important;
+}
+.services-editorial-card .services-editorial-card-img {
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.services-editorial-card:hover .services-editorial-card-img {
+  transform: scale(1.05);
+}
+
+/* ── PHOTOGRAPHER CARD — MAGNETIC HOVER ──────────────────────── */
+.photographer-card {
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms ease,
+    border-color 300ms ease !important;
+  cursor: pointer;
+}
+.photographer-card:hover:not(.selected) {
+  transform: translateY(-4px) translateX(2px);
+  box-shadow: 0 12px 36px rgba(0,0,0,0.5), 0 0 0 1px rgba(201,168,76,0.12);
+}
+.photographer-card.selected {
+  border-color: rgba(201,168,76,0.5) !important;
+}
+
+/* Avatar ring glow on selected */
+.photographer-card.selected .photographer-avatar-placeholder {
+  box-shadow: 0 0 0 2px rgba(201,168,76,0.6), 0 0 16px rgba(201,168,76,0.3);
+  transition: box-shadow 300ms ease;
+}
+
+/* ── ENHANCED TOAST NOTIFICATIONS ───────────────────────────── */
+.toast {
+  animation: toastSlide 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+             toastFade  0.3s ease 2.5s forwards !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+/* Left accent bar */
+.toast::before {
+  content: '';
+  display: block;
+  width: 3px;
+  align-self: stretch;
+  border-radius: 2px;
+  flex-shrink: 0;
+  margin: -2px 0;
+}
+.toast.success::before { background: var(--success); }
+.toast.error::before   { background: var(--error); }
+.toast.gold::before    { background: var(--gold-300); }
+
+/* ── NOTIFICATION BADGE ANIMATION ───────────────────────────── */
+.notif-btn .dot {
+  animation: badgePulse 1.8s ease-in-out infinite;
+}
+
+/* ── CHIP ACTIVE — ANIMATED BORDER ──────────────────────────── */
+.chip {
+  transition: all 220ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+.chip:hover:not(.active) {
+  border-color: rgba(201,168,76,0.3);
+  background: rgba(255,255,255,0.06);
+  transform: translateY(-1px);
+}
+.chip.active {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(201,168,76,0.2);
+}
+
+/* ── SETTINGS ROW HOVER ──────────────────────────────────────── */
+.settings-row {
+  transition: background 200ms ease, transform 200ms ease !important;
+  cursor: pointer;
+}
+.settings-row:hover {
+  background: rgba(201,168,76,0.05) !important;
+  transform: translateX(3px);
+}
+
+/* ── PROFILE STAT HOVER ──────────────────────────────────────── */
+.profile-stat {
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+.profile-stat:hover {
+  transform: translateY(-3px);
+}
+
+/* ── SERVICES FILTER LINK — UNDERLINE SWEEP ─────────────────── */
+.services-filter-link {
+  position: relative;
+  overflow: hidden;
+  transition: color 250ms ease, transform 250ms ease !important;
+}
+.services-filter-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 1px;
+  width: 0;
+  background: var(--gold-300);
+  transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.services-filter-link:hover::after,
+.services-filter-link.active::after {
+  width: 100%;
+}
+.services-filter-link:hover {
+  color: var(--gold-200);
+  transform: translateX(3px);
+}
+
+/* ── UPCOMING BOOKING CARD HOVER ─────────────────────────────── */
+.upcoming-booking {
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 300ms ease !important;
+  cursor: default;
+}
+.upcoming-booking:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(201,168,76,0.2), 0 0 0 1px rgba(201,168,76,0.2);
+}
+
+/* ── INPUT LABEL FLOAT — ANIMATED ───────────────────────────── */
+.input-group-float {
+  position: relative;
+  padding-top: 20px;
+}
+.input-group-float .input-label {
+  position: absolute;
+  top: 28px;
+  left: 16px;
+  font-size: 14px;
+  color: var(--text-muted);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  pointer-events: none;
+  transform-origin: left center;
+  transition:
+    transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 250ms ease,
+    font-size 250ms ease;
+  z-index: 1;
+}
+.input-group-float .input-field:focus ~ .input-label,
+.input-group-float .input-field:not(:placeholder-shown) ~ .input-label {
+  transform: translateY(-28px) scale(0.78);
+  color: var(--gold-300);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.input-group-float .input-field {
+  padding-top: 10px;
+  padding-bottom: 6px;
+}
+
+/* ── PHOTO PORTFOLIO GRID — HOVER ZOOM ───────────────────────── */
+.portfolio-item {
+  overflow: hidden;
+  border-radius: var(--r-md);
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 300ms ease;
+}
+.portfolio-item:hover {
+  transform: scale(1.04);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  z-index: 1;
+  position: relative;
+}
+
+/* ── SECTION HEADER WORD REVEAL ──────────────────────────────── */
+.section-title {
+  animation: wordReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  animation-delay: 0.05s;
+}
+
+/* ── PACKAGE HERO ZOOM ON ENTER ──────────────────────────────── */
+.pkg-hero-img {
+  animation: heroReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── SUCCESS RING — SVG DRAW ─────────────────────────────────── */
+.success-ring svg polyline {
+  stroke-dasharray: 200;
+  stroke-dashoffset: 200;
+  animation: successRingDraw 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
+}
+.success-ring {
+  animation: scaleIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+             glowBreathe 3s ease-in-out 1s infinite;
+}
+
+/* ── HISTORY CARD STAGGER ENTRANCE ──────────────────────────── */
+.history-card {
+  animation: listItemIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.history-card:nth-child(1) { animation-delay: 0.05s; }
+.history-card:nth-child(2) { animation-delay: 0.11s; }
+.history-card:nth-child(3) { animation-delay: 0.17s; }
+.history-card:nth-child(4) { animation-delay: 0.23s; }
+.history-card:nth-child(5) { animation-delay: 0.29s; }
+
+/* ── NOTIF ITEMS ENTRANCE ────────────────────────────────────── */
+.notif-item {
+  animation: listItemIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: background 200ms ease !important;
+}
+.notif-item:hover {
+  background: rgba(255,255,255,0.03);
+}
+.notif-item:nth-child(1) { animation-delay: 0.04s; }
+.notif-item:nth-child(2) { animation-delay: 0.09s; }
+.notif-item:nth-child(3) { animation-delay: 0.14s; }
+.notif-item:nth-child(4) { animation-delay: 0.19s; }
+
+/* ── PROFILE AVATAR HOVER ────────────────────────────────────── */
+.profile-avatar-wrap {
+  cursor: pointer;
+}
+.profile-avatar {
+  transition: box-shadow 300ms ease, transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+.profile-avatar-wrap:hover .profile-avatar {
+  transform: scale(1.04);
+  box-shadow: 0 0 0 3px rgba(201,168,76,0.4), 0 8px 24px rgba(201,168,76,0.25);
+}
+.profile-avatar-edit {
+  transition: background 200ms ease, transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+.profile-avatar-wrap:hover .profile-avatar-edit {
+  transform: scale(1.1) rotate(-5deg);
+  background: rgba(201,168,76,0.3);
+}
+
+/* ── BACK BUTTON HOVER ───────────────────────────────────────── */
+.back-btn {
+  transition: background 150ms ease, transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              border-color 150ms ease !important;
+}
+
+/* ── SUMMARY ROW ENTRANCE ────────────────────────────────────── */
+.summary-row {
+  transition: opacity 200ms ease;
+}
+.summary-row:hover {
+  opacity: 0.85;
+}
+
+/* ── PAYMENT TAB — ANIMATED INDICATOR ───────────────────────── */
+.payment-tabs {
+  position: relative;
+}
+.payment-tab {
+  position: relative;
+  transition: color 200ms ease !important;
+}
+.payment-tab::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 10%;
+  width: 0;
+  height: 2px;
+  background: var(--gold-300);
+  border-radius: var(--r-full);
+  box-shadow: 0 0 8px rgba(201,168,76,0.5);
+  transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.payment-tab.active::after {
+  width: 80%;
+}
+
+/* ── UPI APP CARD — SELECT SPRING ───────────────────────────── */
+.upi-app {
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              border-color 200ms ease,
+              box-shadow 200ms ease !important;
+  cursor: pointer;
+}
+.upi-app:hover:not(.selected) {
+  transform: translateY(-3px);
+  border-color: rgba(255,255,255,0.15);
+}
+.upi-app.selected {
+  transform: translateY(-4px) scale(1.04);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.4), 0 0 0 1px rgba(201,168,76,0.3);
+}
+
+/* ── BOOKING ID CARD — SUBTLE GLOW ──────────────────────────── */
+.booking-id-card {
+  animation: glowBreathe 3s ease-in-out 0.8s infinite;
+}
+
+/* ── CONFETTI IMPROVED ───────────────────────────────────────── */
+.confetti-piece {
+  border-radius: 3px;
+  animation: confettiDrop var(--dur, 1.2s) var(--delay, 0s) ease-in forwards !important;
+}
+@keyframes confettiDrop {
+  0%   { transform: translateY(0) rotateZ(0deg) scale(1); opacity: 1; }
+  60%  { opacity: 1; }
+  100% { transform: translateY(80px) rotateZ(var(--spin, 540deg)) scale(0.6); opacity: 0; }
+}
+
+/* ── ADD-ON CARD ICON — SUBTLE FLOAT ────────────────────────── */
+.addon-card:hover .addon-icon {
+  transform: scale(1.08) rotate(-3deg);
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.addon-icon {
+  transition: transform 200ms ease;
+}
+
+/* ── MODAL / SHEET — ENHANCED ENTRANCE ──────────────────────── */
+.bottom-sheet {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.bottom-sheet.open {
+  transform: translateY(0) !important;
+}
+
+/* Profile sheets */
+.profile-sheet {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* ── PRICING TIER — SELECTION SPRING ────────────────────────── */
+.pricing-tier {
+  transition:
+    border-color 250ms ease,
+    background 250ms ease,
+    transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 250ms ease !important;
+  cursor: pointer;
+}
+.pricing-tier:hover:not(.selected) {
+  border-color: rgba(201,168,76,0.3);
+  background: rgba(201,168,76,0.04);
+  transform: translateX(3px);
+}
+.pricing-tier.selected {
+  transform: translateX(5px);
+}
+
+/* ── INCLUSION ITEM ENTRANCE ─────────────────────────────────── */
+.inclusion-item {
+  transition: transform 200ms ease, background 200ms ease !important;
+}
+.inclusion-item:hover {
+  transform: translateX(4px);
+  background: rgba(201,168,76,0.04);
+  border-radius: var(--r-md);
+}
+
+/* ── AVATAR COLOR SWATCH SPRING ──────────────────────────────── */
+.avatar-color-swatch {
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 200ms ease !important;
+}
+.avatar-color-swatch:hover:not(.selected) {
+  transform: scale(1.1);
+}
+.avatar-color-swatch.selected {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 3px rgba(201,168,76,0.6);
+}
+
+/* ── LANG OPTION HOVER ───────────────────────────────────────── */
+.lang-option {
+  transition: background 200ms ease, transform 150ms ease !important;
+}
+.lang-option:hover:not(.selected) {
+  background: rgba(255,255,255,0.04);
+  transform: translateX(3px);
+}
+
+/* ── STEP INDICATOR ──────────────────────────────────────────── */
+.step-node {
+  transition: background 350ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 350ms ease !important;
+}
+.step-node.active {
+  animation: ctaPulse 2.5s ease-in-out infinite;
+  transform: scale(1.12);
+}
+.step-node.done {
+  background: rgba(76,175,125,0.2) !important;
+  border-color: rgba(76,175,125,0.5) !important;
+  box-shadow: 0 0 10px rgba(76,175,125,0.25);
+}
+.step-line {
+  transition: background 600ms ease !important;
+}
+
+/* ── SCROLL MOMENTUM (for large content areas) ───────────────── */
+.screen-content,
+.home-main-area,
+.profile-settings-area {
+  scroll-behavior: smooth;
+}
+
+/* ── SHIMMER SKELETON LOADING PLACEHOLDERS ───────────────────── */
+.skeleton {
+  background: linear-gradient(90deg,
+    var(--bg-elevated) 25%,
+    rgba(255,255,255,0.06) 50%,
+    var(--bg-elevated) 75%
+  );
+  background-size: 200% 100%;
+  animation: cardShimmer 1.5s linear infinite;
+  border-radius: var(--r-md);
+  color: transparent;
+  user-select: none;
+}
+
+/* ── CANCEL REASON HOVER ─────────────────────────────────────── */
+.cancel-reason {
+  transition: background 200ms ease, border-color 200ms ease,
+              transform 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.cancel-reason:hover:not(.selected) {
+  background: rgba(201,168,76,0.05);
+  border-color: rgba(201,168,76,0.2);
+  transform: translateX(3px);
+}
+.cancel-reason.selected {
+  transform: translateX(5px);
+}
+
+/* ── HISTORY TAB ACTIVE UNDERLINE ───────────────────────────── */
+.history-tab {
+  position: relative;
+  transition: color 200ms ease !important;
+}
+.history-tab::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0; right: 0;
+  height: 2px;
+  background: var(--gold-300);
+  box-shadow: 0 0 6px rgba(201,168,76,0.5);
+  border-radius: var(--r-full);
+  transform: scaleX(0);
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.history-tab.active::after {
+  transform: scaleX(1);
+}
+
+/* ── AVATAR GRADIENT HOVER ───────────────────────────────────── */
+.avatar-gradient {
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 200ms ease !important;
+  cursor: pointer;
+}
+.avatar-gradient:hover {
+  transform: scale(1.06) rotate(2deg);
+  box-shadow: 0 4px 16px rgba(201,168,76,0.35);
+}
+
+/* ── SAVED CARD HOVER ────────────────────────────────────────── */
+.saved-card {
+  transition: background 200ms ease, transform 200ms ease !important;
+}
+.saved-card:hover {
+  background: rgba(255,255,255,0.06);
+  transform: translateX(3px);
+}
+
+/* ── PROMO ROW — APPLY BUTTON SPRING ────────────────────────── */
+.promo-apply {
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              background 200ms ease !important;
+}
+.promo-apply:hover {
+  transform: scale(1.04);
+}
+.promo-apply:active {
+  transform: scale(0.96);
+}
+
+/* ── PORTFOLIO BTN HOVER ─────────────────────────────────────── */
+.portfolio-btn {
+  transition: color 150ms ease, transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              gap 200ms ease !important;
+}
+.portfolio-btn:hover {
+  color: var(--gold-200);
+  gap: var(--sp-3);
+}
+
+/* ── REDUCE MOTION SUPPORT ───────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal { opacity: 1; transform: none; filter: none; }
+}

@@ -68,10 +68,15 @@ const router = {
     // Initial route setup
     this.activateScreen('splash', false);
     
-    // Splash screen timer
+    // Splash screen — cinematic fade-out then push onboarding
     setTimeout(() => {
-      this.push('onboarding');
-    }, 2800);
+       const splashEl = document.getElementById('screen-splash');
+       splashEl.classList.add('splash-fade-out');
+       setTimeout(() => {
+         this.push('onboarding');
+         splashEl.classList.remove('active');
+       }, 850);
+    }, 2600);
   },
   
   current: function() {
@@ -155,7 +160,7 @@ const router = {
   
   updateBottomNav: function(screenId) {
     const nav = document.getElementById('bottom-nav');
-    const rootScreens = ['home', 'history', 'notifications', 'profile'];
+    const rootScreens = ['home', 'services', 'history', 'notifications', 'profile'];
     
     if (rootScreens.includes(screenId)) {
       nav.classList.remove('hidden');
@@ -274,37 +279,75 @@ screens['onboarding'] = {
   render: function() {
     const container = document.getElementById('onboard-slides');
     const dotsContainer = document.getElementById('onboard-dots');
+    if (!container || !dotsContainer) return;
     
-    container.innerHTML = '';
-    dotsContainer.innerHTML = '';
-    
-    this.slides.forEach((slide, idx) => {
-      // Create slide
-      const el = document.createElement('div');
-      let classNames = 'onboard-slide';
-      if (idx === this.currentSlide) classNames += ' active';
-      else if (idx < this.currentSlide) classNames += ' prev';
-      el.className = classNames;
-      
-      if (slide.img) {
-        el.innerHTML = `<img src="${slide.img}" class="onboard-slide-img"><div class="onboard-slide-overlay"></div>`;
-      } else {
-        const bgStyle = slide.bgClass === 'bg-gold-gradient' 
-          ? 'background: linear-gradient(135deg, #2A2010 0%, #0F0F0F 100%);'
-          : 'background: linear-gradient(135deg, #10152A 0%, #0F0F0F 100%);';
-        el.innerHTML = `<div class="onboard-slide-bg" style="${bgStyle}"></div><div class="onboard-slide-overlay"></div>`;
+    // Initialize slides if they don't exist yet
+    if (container.children.length === 0) {
+      this.slides.forEach((slide, idx) => {
+        const el = document.createElement('div');
+        el.className = 'onboard-slide';
+        if (slide.img) {
+          el.innerHTML = `<img src="${slide.img}" class="onboard-slide-img"><div class="onboard-slide-overlay"></div>`;
+        } else {
+          const bgStyle = slide.bgClass === 'bg-gold-gradient' 
+            ? 'background: linear-gradient(135deg, #2A2010 0%, #0F0F0F 100%);'
+            : 'background: linear-gradient(135deg, #10152A 0%, #0F0F0F 100%);';
+          el.innerHTML = `<div class="onboard-slide-bg" style="${bgStyle}"></div><div class="onboard-slide-overlay"></div>`;
+        }
+        container.appendChild(el);
+      });
+    }
+
+    // Update active/prev/next classes on slide elements
+    const slideNodes = container.querySelectorAll('.onboard-slide');
+    slideNodes.forEach((node, idx) => {
+      node.classList.remove('active', 'prev');
+      if (idx === this.currentSlide) {
+        node.classList.add('active');
+      } else if (idx < this.currentSlide) {
+        node.classList.add('prev');
       }
-      container.appendChild(el);
-      
-      // Create dot
+    });
+
+    // Render dots container
+    dotsContainer.innerHTML = '';
+    this.slides.forEach((slide, idx) => {
       const dot = document.createElement('div');
       dot.className = `onboard-dot ${idx === this.currentSlide ? 'active' : ''}`;
+      // Allow clicking dots directly
+      dot.onclick = () => {
+        this.currentSlide = idx;
+        this.render();
+      };
       dotsContainer.appendChild(dot);
     });
-    
+
     // Update text
-    document.getElementById('onboard-title').textContent = this.slides[this.currentSlide].title;
-    document.getElementById('onboard-desc').textContent = this.slides[this.currentSlide].desc;
+    const titleEl = document.getElementById('onboard-title');
+    const descEl = document.getElementById('onboard-desc');
+    
+    // Add text fade reveal
+    titleEl.style.opacity = '0';
+    titleEl.style.transform = 'translateY(10px)';
+    titleEl.style.transition = 'none';
+    
+    descEl.style.opacity = '0';
+    descEl.style.transform = 'translateY(10px)';
+    descEl.style.transition = 'none';
+    
+    // Trigger reflow
+    void titleEl.offsetHeight;
+    
+    titleEl.style.transition = 'opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)';
+    titleEl.style.opacity = '1';
+    titleEl.style.transform = 'translateY(0)';
+    
+    descEl.style.transition = 'opacity 0.5s ease 0.1s, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s';
+    descEl.style.opacity = '1';
+    descEl.style.transform = 'translateY(0)';
+
+    titleEl.textContent = this.slides[this.currentSlide].title;
+    descEl.textContent = this.slides[this.currentSlide].desc;
     
     // Update buttons
     const nextBtn = document.getElementById('onboard-next');
@@ -321,44 +364,90 @@ screens['onboarding'] = {
   }
 };
 
+// ── AUTH REGISTRY (localStorage) ──────────────────────────
+const authRegistry = {
+  // Return all registered users from localStorage
+  getAll: function() {
+    try {
+      return JSON.parse(localStorage.getItem('lc_users') || '[]');
+    } catch { return []; }
+  },
+
+  // Save an array of users back
+  saveAll: function(users) {
+    localStorage.setItem('lc_users', JSON.stringify(users));
+  },
+
+  // Register a new user — returns { ok, error }
+  register: function({ phone, name, email }) {
+    const users = this.getAll();
+    if (users.find(u => u.phone === phone)) {
+      return { ok: false, error: 'This number is already registered. Please log in.' };
+    }
+    users.push({ phone, name, email: email || '' });
+    this.saveAll(users);
+    return { ok: true };
+  },
+
+  // Check if a phone is registered — returns user object or null
+  find: function(phone) {
+    return this.getAll().find(u => u.phone === phone) || null;
+  }
+};
+
 // 3. Login
 screens['login'] = {
-  step: 1, // 1: phone, 2: otp
-  mode: 'login', // login, register
-  
+  step: 1,           // 1: form, 2: otp
+  mode: 'register',  // register FIRST by default
+  pendingPhone: '',
+  pendingUser: null,
+
   onEnter: function() {
     this.step = 1;
+    this.pendingPhone = '';
+    this.pendingUser = null;
     this.render();
-    
-    document.getElementById('login-tab-login').onclick = () => { this.mode = 'login'; this.render(); };
-    document.getElementById('login-tab-register').onclick = () => { this.mode = 'register'; this.render(); };
+
+    // Tab bindings — Register tab first
+    document.getElementById('login-tab-register').onclick = () => {
+      if (this.mode !== 'register') { this.mode = 'register'; this.step = 1; this.render(); }
+    };
+    document.getElementById('login-tab-login').onclick = () => {
+      if (this.mode !== 'login') { this.mode = 'login'; this.step = 1; this.render(); }
+    };
   },
-  
+
   render: function() {
     const title = document.getElementById('login-title');
     const formContainer = document.getElementById('login-form-container');
-    
-    // Update tabs
-    document.getElementById('login-tab-login').className = `login-tab ${this.mode === 'login' ? 'active' : ''}`;
+
+    // Sync tab active state
     document.getElementById('login-tab-register').className = `login-tab ${this.mode === 'register' ? 'active' : ''}`;
-    
+    document.getElementById('login-tab-login').className   = `login-tab ${this.mode === 'login'    ? 'active' : ''}`;
+
+    // ── STEP 1: phone / name form ───────────────────────────
     if (this.step === 1) {
-      title.textContent = this.mode === 'login' ? 'Welcome Back' : 'Create Account';
-      
-      let extraFields = '';
-      if (this.mode === 'register') {
-        extraFields = `
-          <div class="input-group">
-            <label class="input-label">Full Name</label>
-            <input type="text" class="input-field" placeholder="John Doe" id="login-name">
-          </div>
-          <div class="input-group">
-            <label class="input-label">Email Address (Optional)</label>
-            <input type="email" class="input-field" placeholder="john@example.com" id="login-email">
-          </div>
-        `;
-      }
-      
+      title.textContent = this.mode === 'register' ? 'Create Account' : 'Welcome Back';
+
+      const extraFields = this.mode === 'register' ? `
+        <div class="input-group">
+          <label class="input-label">Full Name</label>
+          <input type="text" class="input-field" placeholder="John Doe" id="login-name" autocomplete="name">
+        </div>
+        <div class="input-group">
+          <label class="input-label">Email Address <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+          <input type="email" class="input-field" placeholder="john@example.com" id="login-email" autocomplete="email">
+        </div>
+      ` : '';
+
+      // Login mode: show a subtle "not registered?" nudge
+      const loginHint = this.mode === 'login' ? `
+        <div id="login-gate-msg" style="display:none; margin-top:6px; padding:12px 14px;
+          background:rgba(224,82,82,0.08); border:1px solid rgba(224,82,82,0.25);
+          border-radius:var(--r-md); font-size:13px; color:var(--error); line-height:1.55;">
+        </div>
+      ` : '';
+
       formContainer.innerHTML = `
         <div class="login-form anim-fade-in">
           ${extraFields}
@@ -366,48 +455,112 @@ screens['login'] = {
             <label class="input-label">Mobile Number</label>
             <div class="phone-input-row">
               <div class="country-code">+91</div>
-              <input type="tel" class="input-field" placeholder="98765 43210" id="login-phone" style="flex:1;">
+              <input type="tel" class="input-field" placeholder="98765 43210"
+                id="login-phone" maxlength="10" autocomplete="tel" style="flex:1;">
             </div>
           </div>
+          ${loginHint}
           <button class="btn btn-primary btn-lg mt-2 w-full" id="login-btn-send">
-            Send OTP <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            ${this.mode === 'register' ? 'Continue' : 'Send OTP'}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
           </button>
+          ${this.mode === 'login' ? `
+            <p style="text-align:center;font-size:13px;color:var(--text-muted);margin-top:var(--sp-4)">
+              Don't have an account?
+              <button onclick="screens['login'].switchTo('register')"
+                style="color:var(--gold-300);font-weight:600;font-size:13px;background:none;border:none;cursor:pointer;padding:0">
+                Register now
+              </button>
+            </p>
+          ` : `
+            <p style="text-align:center;font-size:13px;color:var(--text-muted);margin-top:var(--sp-4)">
+              Already have an account?
+              <button onclick="screens['login'].switchTo('login')"
+                style="color:var(--gold-300);font-weight:600;font-size:13px;background:none;border:none;cursor:pointer;padding:0">
+                Log in
+              </button>
+            </p>
+          `}
         </div>
       `;
-      
+
       document.getElementById('login-btn-send').onclick = () => {
-        const phone = document.getElementById('login-phone').value;
+        const phone = (document.getElementById('login-phone').value || '').replace(/\D/g,'').slice(-10);
+
         if (phone.length < 10) {
-          utils.showToast('Please enter a valid mobile number', 'error');
+          utils.showToast('Please enter a valid 10-digit mobile number', 'error');
           return;
         }
-        
+
         if (this.mode === 'register') {
-          const name = document.getElementById('login-name').value;
-          if (!name) {
-            utils.showToast('Please enter your name', 'error');
+          const name = (document.getElementById('login-name')?.value || '').trim();
+          if (!name) { utils.showToast('Please enter your full name', 'error'); return; }
+          const email = (document.getElementById('login-email')?.value || '').trim();
+
+          // Check if already registered
+          if (authRegistry.find(phone)) {
+            utils.showToast('Number already registered — please log in', 'error');
+            this.switchTo('login');
             return;
           }
-          state.user.name = name;
+
+          this.pendingPhone = phone;
+          this.pendingUser = { name, email, phone };
+
+        } else {
+          // LOGIN — gate check
+          const user = authRegistry.find(phone);
+          const gateMsg = document.getElementById('login-gate-msg');
+
+          if (!user) {
+            if (gateMsg) {
+              gateMsg.style.display = 'block';
+              gateMsg.innerHTML = `
+                <strong>Number not registered.</strong><br>
+                Please <button onclick="screens['login'].switchTo('register')"
+                  style="color:var(--error);font-weight:700;text-decoration:underline;
+                  background:none;border:none;cursor:pointer;font-size:13px;padding:0">
+                  create an account
+                </button> first before logging in.
+              `;
+            }
+            utils.showToast('Please register before logging in', 'error');
+            return;
+          }
+
+          this.pendingPhone = phone;
+          this.pendingUser = user;
         }
-        state.user.phone = '+91 ' + phone;
-        
+
+        // Animate button → spinner, then show OTP step
         const btn = document.getElementById('login-btn-send');
         btn.innerHTML = '<div class="spinner"></div>';
-        
+        btn.disabled = true;
+
         setTimeout(() => {
           this.step = 2;
           this.render();
-          utils.showToast('OTP sent successfully', 'success');
-        }, 800);
+          utils.showToast('OTP sent to +91 ' + phone, 'success');
+        }, 900);
       };
-      
+
+    // ── STEP 2: OTP verification ────────────────────────────
     } else if (this.step === 2) {
       title.textContent = 'Verify Mobile';
-      
+
       formContainer.innerHTML = `
         <div class="login-form anim-fade-in">
-          <p class="text-secondary fs-14 mb-4">Enter the 4-digit code sent to<br><span class="text-primary fw-600">${state.user.phone}</span></p>
+          <p class="text-secondary fs-14 mb-4">
+            Enter the 4-digit code sent to<br>
+            <span class="text-primary fw-600">+91 ${this.pendingPhone}</span>
+            <button onclick="screens['login'].step=1;screens['login'].render()"
+              style="margin-left:8px;font-size:12px;color:var(--gold-300);font-weight:600;
+              background:none;border:none;cursor:pointer;">
+              Change
+            </button>
+          </p>
           <div class="otp-row mb-4">
             <input type="number" class="otp-input" maxlength="1" id="otp-1">
             <input type="number" class="otp-input" maxlength="1" id="otp-2">
@@ -415,42 +568,83 @@ screens['login'] = {
             <input type="number" class="otp-input" maxlength="1" id="otp-4">
           </div>
           <button class="btn btn-primary btn-lg w-full mb-4" id="login-btn-verify">
-            Verify & Continue
+            Verify &amp; ${this.mode === 'register' ? 'Create Account' : 'Log In'}
           </button>
           <div class="resend-row">
-            Didn't receive code? <button class="resend-btn">Resend OTP</button>
+            Didn't receive code?
+            <button class="resend-btn" id="resend-otp-btn">Resend OTP</button>
           </div>
+
+          <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:var(--sp-5);line-height:1.6">
+            For demo purposes, any 4-digit code works.
+          </p>
         </div>
       `;
-      
-      // Auto focus logic for OTP
+
+      // OTP auto-focus chain
       const otpInputs = document.querySelectorAll('.otp-input');
       otpInputs.forEach((input, i) => {
         input.addEventListener('input', function() {
-          if (this.value.length === 1 && i < 3) otpInputs[i+1].focus();
+          this.value = this.value.slice(-1); // single digit
+          if (this.value && i < 3) otpInputs[i + 1].focus();
         });
         input.addEventListener('keydown', function(e) {
-          if (e.key === 'Backspace' && !this.value && i > 0) otpInputs[i-1].focus();
+          if (e.key === 'Backspace' && !this.value && i > 0) otpInputs[i - 1].focus();
         });
       });
-      setTimeout(() => otpInputs[0].focus(), 100);
-      
+      setTimeout(() => otpInputs[0].focus(), 120);
+
+      // Resend
+      document.getElementById('resend-otp-btn').onclick = () => {
+        utils.showToast('OTP resent to +91 ' + this.pendingPhone, 'success');
+      };
+
+      // Verify button
       document.getElementById('login-btn-verify').onclick = () => {
         const code = Array.from(otpInputs).map(i => i.value).join('');
         if (code.length < 4) {
-          utils.showToast('Please enter complete OTP', 'error');
+          utils.showToast('Please enter the complete 4-digit OTP', 'error');
           return;
         }
-        
+
         const btn = document.getElementById('login-btn-verify');
         btn.innerHTML = '<div class="spinner"></div>';
-        
+        btn.disabled = true;
+
         setTimeout(() => {
-          state.user.loggedIn = true;
+          if (this.mode === 'register') {
+            // Persist to registry
+            authRegistry.register(this.pendingUser);
+            state.user.name  = this.pendingUser.name;
+            state.user.email = this.pendingUser.email;
+            state.user.phone = '+91 ' + this.pendingPhone;
+            state.user.loggedIn = true;
+            utils.showToast('Account created! Welcome, ' + this.pendingUser.name + ' 🎉', 'success');
+          } else {
+            state.user.name  = this.pendingUser.name  || state.user.name;
+            state.user.email = this.pendingUser.email || state.user.email;
+            state.user.phone = '+91 ' + this.pendingPhone;
+            state.user.loggedIn = true;
+            utils.showToast('Welcome back, ' + this.pendingUser.name + '!', 'success');
+          }
+
+          // Update home avatar initials
+          const avatarEl = document.querySelector('.avatar-gradient[data-go="profile"]');
+          if (avatarEl) avatarEl.textContent = (state.user.name || 'G')[0].toUpperCase();
+
           router.push('home', true);
-        }, 1000);
+        }, 1100);
       };
     }
+  },
+
+  // Helper to programmatically switch tabs
+  switchTo: function(mode) {
+    this.mode = mode;
+    this.step = 1;
+    this.pendingPhone = '';
+    this.pendingUser = null;
+    this.render();
   }
 };
 
@@ -479,7 +673,9 @@ screens['home'] = {
       const el = document.createElement('div');
       el.className = 'chip';
       el.style.animation = `fadeIn 0.4s ease ${idx * 0.1}s both`;
-      el.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg> ${cat.label}`;
+      el.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${cat.color}" stroke-width="2.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg> <span style="font-weight:600;">${cat.label}</span>`;
+      el.style.color = cat.color;
+      el.style.borderColor = `${cat.color}35`;
       el.onclick = () => {
         // Go to services, pre-filtered
         state.filterCategory = cat.id;
@@ -503,14 +699,20 @@ screens['home'] = {
         : `<div class="package-card-img-placeholder" style="background:${pkg.heroGradient}"><svg width="32" height="32" stroke="rgba(255,255,255,0.5)" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></div>`;
       
       const startPrice = utils.formatCurrency(pkg.tiers[0].price);
+      const cat = LC_DATA.categories.find(c => c.id === pkg.category);
+      const catColor = cat ? cat.color : 'var(--gold-300)';
+      
+      el.style.borderColor = `${catColor}35`;
+      el.style.setProperty('--gold-300', catColor);
       
       el.innerHTML = `
         ${imgHtml}
         <div class="package-card-body">
-          <h4>${pkg.name}</h4>
+          <span style="font-size:9px; font-weight:700; color:${catColor}; text-transform:uppercase; letter-spacing:0.8px;">${cat ? cat.label : ''}</span>
+          <h4 style="margin-top:2px;">${pkg.name}</h4>
           <div class="meta flex items-center justify-between">
-            <span class="flex items-center gap-2"><svg width="12" height="12" viewBox="0 0 24 24" fill="var(--gold-300)" stroke="var(--gold-300)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> ${pkg.rating}</span>
-            <span class="text-gold fw-600">From ${startPrice}</span>
+            <span class="flex items-center gap-2"><svg width="12" height="12" viewBox="0 0 24 24" fill="${catColor}" stroke="${catColor}" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> <span style="font-weight:600; color:var(--text-primary);">${pkg.rating}</span></span>
+            <span style="color:${catColor}; font-weight:600;">From ${startPrice}</span>
           </div>
         </div>
       `;
@@ -562,73 +764,135 @@ screens['services'] = {
   onEnter: function() {
     this.render();
   },
-  
+
   render: function() {
-    const filterContainer = document.getElementById('services-filters');
-    const gridContainer = document.getElementById('services-grid');
+    const filterContainer = document.getElementById('services-filters-editorial');
+    const gridContainer   = document.getElementById('services-grid-editorial');
+    if (!filterContainer || !gridContainer) return;
+
+    // ── Render category filter list (editorial typography) ──────────────────────
+    const allCount = LC_DATA.packages.length;
+    filterContainer.innerHTML = '';
     
-    // Render filters
-    filterContainer.innerHTML = `<div class="chip ${!state.filterCategory ? 'active' : ''}" data-id="all">All Services</div>`;
+    // Add "All"
+    const allLink = document.createElement('div');
+    allLink.className = `services-filter-link ${!state.filterCategory ? 'active' : ''}`;
+    allLink.setAttribute('data-id', 'all');
+    allLink.textContent = `All (${allCount})`;
+    allLink.style.setProperty('--gold-300', 'var(--text-gold)');
+    allLink.onclick = () => {
+      state.filterCategory = null;
+      this.render();
+      const mainContent = document.querySelector('#screen-services .screen-content');
+      if (mainContent) mainContent.scrollTop = 0;
+    };
+    filterContainer.appendChild(allLink);
+    
     LC_DATA.categories.forEach(cat => {
-      filterContainer.innerHTML += `<div class="chip ${state.filterCategory === cat.id ? 'active' : ''}" data-id="${cat.id}">${cat.label}</div>`;
-    });
-    
-    // Filter click logic
-    filterContainer.querySelectorAll('.chip').forEach(chip => {
-      chip.onclick = () => {
-        const id = chip.getAttribute('data-id');
-        state.filterCategory = id === 'all' ? null : id;
-        this.render(); // Re-render
+      const count = LC_DATA.packages.filter(p => p.category === cat.id).length;
+      if (count === 0) return;
+      
+      const link = document.createElement('div');
+      const isActive = state.filterCategory === cat.id;
+      link.className = `services-filter-link ${isActive ? 'active' : ''}`;
+      link.setAttribute('data-id', cat.id);
+      link.textContent = `${cat.label} (${count})`;
+      link.style.setProperty('--gold-300', cat.color);
+      if (isActive) {
+        link.style.color = cat.color;
+      }
+      link.onclick = () => {
+        state.filterCategory = cat.id;
+        this.render();
+        const mainContent = document.querySelector('#screen-services .screen-content');
+        if (mainContent) mainContent.scrollTop = 0;
       };
+      filterContainer.appendChild(link);
     });
-    
-    // Render grid
+
+    // ── Build package list ────────────────────────────────
     gridContainer.innerHTML = '';
     let pkgs = LC_DATA.packages;
     if (state.filterCategory) {
       pkgs = pkgs.filter(p => p.category === state.filterCategory);
     }
-    
+
     if (pkgs.length === 0) {
-      gridContainer.innerHTML = '<div class="text-center p-5 text-muted w-full" style="grid-column: span 2">No packages found for this category.</div>';
+      gridContainer.innerHTML = `
+        <div class="services-empty">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <h3>No packages found</h3>
+          <p>Try a different category above.</p>
+        </div>`;
       return;
     }
-    
+
+    // ── Uniform Grid Layout Cards ──────────────────────────────
     pkgs.forEach((pkg, idx) => {
-      const el = document.createElement('div');
-      // Make first one featured if 'all' is selected
-      const isFeatured = (!state.filterCategory && idx === 0);
-      el.className = `service-grid-card ${isFeatured ? 'featured' : ''} anim-scale-in`;
-      el.style.animationDelay = `${idx * 0.1}s`;
+      const card = document.createElement('div');
       
-      const startPrice = utils.formatCurrency(pkg.tiers[0].price);
+      // All cards same size (uniform aspect ratio and grid cell span)
+      card.className = `services-editorial-card anim-slide-up`;
+      card.style.animationDelay = `${0.05 + idx * 0.06}s`;
+
+      const cat = LC_DATA.categories.find(c => c.id === pkg.category);
+      const catColor = cat ? cat.color : 'var(--gold-300)';
       
-      let imgContent = '';
-      if (pkg.image) {
-        imgContent = `<img src="${pkg.image}" class="svc-img">`;
-      } else {
-        imgContent = `<div class="svc-gradient" style="background:${pkg.heroGradient}"></div>`;
-      }
-      
-      el.innerHTML = `
-        ${imgContent}
-        <div class="service-grid-overlay"></div>
-        <div class="service-grid-info">
-          <h3>${pkg.name}</h3>
-          <span>From ${startPrice}</span>
+      // Inject theme colors into the element custom properties
+      card.style.setProperty('--gold-300', catColor);
+      card.style.borderColor = `${catColor}33`;
+      card.style.background = `linear-gradient(180deg, var(--bg-surface) 0%, ${catColor}08 100%)`;
+
+      const minPrice = utils.formatCurrency(pkg.tiers[0].price);
+      const maxPrice = utils.formatCurrency(pkg.tiers[pkg.tiers.length - 1].price);
+      const imgHtml = pkg.image
+        ? `<img src="${pkg.image}" class="services-editorial-card-img" alt="${pkg.name}">`
+        : `<div class="services-editorial-card-img" style="background:${pkg.heroGradient}"></div>`;
+
+      card.innerHTML = `
+        <div class="services-editorial-card-media">
+          ${imgHtml}
+          ${pkg.badge ? `<span class="badge" style="background:${catColor}20; border:1px solid ${catColor}50; color:${catColor}; font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">${pkg.badge}</span>` : ''}
+        </div>
+        <div class="services-editorial-card-body">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:10px; font-weight:700; letter-spacing:1px; color:${catColor}; text-transform:uppercase;">${cat ? cat.label : ''}</span>
+            <span class="services-editorial-card-price" style="color:${catColor}; font-weight:600;">${minPrice} – ${maxPrice}</span>
+          </div>
+          <h3 class="services-editorial-card-title" style="margin-top:2px;">${pkg.name}</h3>
+          <p class="services-editorial-card-tagline">${pkg.tagline}</p>
+          <div class="services-editorial-card-meta">
+            <div class="services-editorial-card-meta-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+              <span>${pkg.duration}</span>
+            </div>
+            <div class="services-editorial-card-meta-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="${catColor}" stroke-width="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+              <span>${pkg.rating} (${pkg.reviews})</span>
+            </div>
+            <div class="services-editorial-card-meta-item">
+              <span>${pkg.tiers.length} Tiers</span>
+            </div>
+          </div>
         </div>
       `;
-      
-      el.onclick = () => {
+
+      card.onclick = () => {
         state.booking.package = pkg.id;
         state.booking.category = pkg.category;
         router.push('package-detail');
       };
-      
-      gridContainer.appendChild(el);
+      gridContainer.appendChild(card);
     });
   }
 };
+
 
 // 6. Package Detail
 screens['package-detail'] = {
