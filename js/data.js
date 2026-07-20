@@ -25,7 +25,7 @@ const LC_DATA = {
     { id: 'wedding',     label: 'Wedding',        icon: 'ring',       color: '#C9A84C', image: 'assets/svc_events.png' },
     { id: 'family',      label: 'Family',         icon: 'users',      color: '#5E9E7E', image: 'assets/svc_family.png' },
     { id: 'corporate',   label: 'Corporate',      icon: 'briefcase',  color: '#5A7FB5', image: 'assets/svc_corporate.png' },
-    { id: 'events',      label: 'Events',         icon: 'star',       color: '#E88A40', image: 'assets/svc_events.png' },
+    { id: 'events',      label: 'Events',         icon: 'star',       color: '#E88A40', image: 'assets/svc_events_dedicated.png' },
     { id: 'product',     label: 'Product',        icon: 'camera',     color: '#6A8FA0', image: 'assets/svc_product.png' },
     { id: 'fashion',     label: 'Fashion',        icon: 'sparkles',   color: '#C078B0', image: 'assets/svc_fashion.png' },
     { id: 'newborn',     label: 'Newborn',        icon: 'baby',       color: '#E8A090', image: 'assets/svc_newborn.png' },
@@ -251,7 +251,7 @@ const LC_DATA = {
       badge: '❤️ Fan Favourite',
       rating: 5.0, reviews: 294,
       duration: '3 Hours',
-      image: 'assets/svc_family.png',
+      image: 'assets/svc_newborn.png',
       heroGradient: 'linear-gradient(135deg, #D0B8A8 0%, #E8D8C8 50%, #B89888 100%)',
       tiers: [
         { id: 'sweet',   label: 'Sweet',    desc: '30 posed newborn photos • 2 setups',              price: 6000  },
@@ -321,7 +321,7 @@ const LC_DATA = {
       badge: 'Multi-Shooter',
       rating: 4.7, reviews: 118,
       duration: '6–8 Hours',
-      image: 'assets/svc_events.png',
+      image: 'assets/svc_events_dedicated.png',
       heroGradient: 'linear-gradient(135deg, #3D3000 0%, #C9A84C 50%, #6B5500 100%)',
       tiers: [
         { id: 'half', label: 'Half Day (4h)',  desc: '200 edited photos • 1 photographer',                 price: 9000  },
@@ -343,7 +343,7 @@ const LC_DATA = {
       badge: 'Popular',
       rating: 4.9, reviews: 342,
       duration: '3 Hours',
-      image: 'assets/svc_events.png',
+      image: 'assets/svc_events_dedicated.png',
       heroGradient: 'linear-gradient(135deg, #A84030 0%, #E86A50 50%, #8A2010 100%)',
       tiers: [
         { id: 'mini',  label: 'Mini',  desc: '1 photographer • 150 photos',               price: 6000  },
@@ -413,7 +413,7 @@ const LC_DATA = {
       badge: 'Influencer Pick',
       rating: 4.9, reviews: 124,
       duration: '4 Hours',
-      image: 'assets/svc_portrait.png',
+      image: 'assets/svc_fashion.png',
       heroGradient: 'linear-gradient(135deg, #3A1040 0%, #8B3A8A 50%, #2A0A30 100%)',
       tiers: [
         { id: 'reel',    label: 'Reel Package', desc: '5 outfit looks • 40 photos + 3 reels',   price: 12000 },
